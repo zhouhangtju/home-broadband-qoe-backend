@@ -1,0 +1,41 @@
+# 满意度后端服务完整运行环境(FastAPI 服务 + 预测/入库/统计全链路)
+# 基于内部镜像源 10.1.19.116:8081 (pypi-all) 逐包核对可用版本后生成:
+#   - click 降至 8.4.2 (镜像最高, 8.5.0 不存在)
+#   - typing-inspection 用 0.4.4 (镜像有 wheel)
+#   - 移除 scikit-learn/joblib/narwhals/threadpoolctl (全源码无 import 的遗留依赖)
+# Python >= 3.12
+#
+# 安装(注意指向内部镜像):
+#   pip install -r requirements.txt -i http://10.1.19.116:8081/repository/pypi-all/simple --trusted-host 10.1.19.116
+#
+# 验证装好了:
+#   python -c "import fastapi, uvicorn, sqlalchemy, duckdb, pandas, xgboost; print('ok')"
+
+annotated-doc==0.0.5
+annotated-types==0.8.0
+anyio==4.14.2
+click==8.4.2
+colorama==0.4.6 ; sys_platform == 'win32'
+duckdb==1.5.5
+fastapi==0.141.1
+greenlet==3.5.5 ; platform_machine == 'AMD64' or platform_machine == 'WIN32' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'ppc64le' or platform_machine == 'win32' or platform_machine == 'x86_64'
+h11==0.16.0
+idna==3.19
+loguru==0.7.3
+numpy==2.5.1
+nvidia-nccl-cu12==2.30.7 ; sys_platform == 'linux'
+pandas==3.0.5
+pyarrow==25.0.0
+pydantic==2.13.4
+pydantic-core==2.46.4
+python-dateutil==2.9.0.post0
+scipy==1.18.0
+six==1.17.0
+sqlalchemy==2.0.52
+starlette==1.6.0
+typing-extensions==4.16.0
+typing-inspection==0.4.4
+tzdata==2026.3 ; sys_platform == 'emscripten' or sys_platform == 'win32'
+uvicorn==0.52.4
+win32-setctime==1.2.0 ; sys_platform == 'win32'
+xgboost==3.3.0

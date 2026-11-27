@@ -1,0 +1,20 @@
+#!/bin/bash
+
+DATE=${1:-$(date +%Y%m%d)}
+LOG_DIR="/data/sftp/mysftp/v2/auto_task_run_logs/auto_predict"
+mkdir -p "${LOG_DIR}"
+
+
+docker run -d --rm --name predict_pipelineipeline_${DATE} \
+  -v /data/sftp/mysftp/upload:/data \
+  -v /data/sftp/mysftp/v2/duckdb_cache:/duckdb_cache \
+  -v /data/sftp/mysftp/v2/predict_tmp:/predict_temp \
+  -v /data/sftp/mysftp/v2/predict_res:/predict_res \
+  -v /home/zzaistudio/workspace/backendv2/source:/app \
+  -v /data/sftp/mysftp/v2/database:/database \
+  -v "${LOG_DIR}:/logs" \
+  --workdir /app \
+  backendv2:v1.0.1 \
+  bash -c "python p1_run_netsatisfaction_predict_pipeline.py ${DATE} > /logs/predict_${DATE}.log 2>&1"
+
+echo "流水线执行完成"

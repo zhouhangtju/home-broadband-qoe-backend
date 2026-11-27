@@ -1,0 +1,37 @@
+# 生产预测流水线运行环境
+# 从实跑环境 /workspace/final_ver/.venv 导出并逐项核实
+# Python 3.12.12  (numpy 2.x / pandas 3.x 需要 >= 3.10)
+#
+# 安装:
+#   uv venv --python 3.12 && uv pip install -r requirements.txt
+#   或  python -m venv .venv && .venv/bin/pip install -r requirements.txt
+#
+# 验证装好了:
+#   python -c "import duckdb,pandas,numpy,pyarrow,xgboost,sklearn; print('ok')"
+
+# ── 直接 import 的核心依赖 ──────────────────────────────────────
+duckdb==1.5.5           # p1: 原始 CSV 汇聚, 大表 join 与溢写
+pandas==3.0.5           # p2/p3/p4
+numpy==2.5.1            # p2/p3/p4
+xgboost==3.3.0          # p3: 打分 + SHAP(booster.predict(pred_contribs=True))
+loguru>=0.7.0           # p1/p2/p3/p4/utils: 统一日志
+pydantic>=2.0           # p1/p2/p3/p4/utils: 参数模型与数据校验
+
+# ── 间接但必须显式声明 ──────────────────────────────────────────
+# p3 用的是 sklearn API 的 XGBClassifier, 不是原生 Booster,
+# 所以 scikit-learn 不能省 —— xgboost 自己的依赖里没有它。
+scikit-learn==1.9.0
+# pandas 3.x 起 parquet 读写强制走 pyarrow, 且四个阶段全用 parquet 传数据
+pyarrow==25.0.0
+# pydantic 2.x 依赖
+annotated-types>=0.6.0
+pydantic-core>=2.0
+
+# ── 上面几个的传递依赖, 锁版本以保证可复现 ──────────────────────
+scipy==1.18.0                   # xgboost + scikit-learn
+joblib==1.5.3                   # scikit-learn
+threadpoolctl==3.6.0            # scikit-learn
+narwhals==2.24.0                # scikit-learn >=1.9
+python-dateutil==2.9.0.post0    # pandas
+six==1.17.0                     # python-dateutil
+typing_extensions>=4.6.0        # pydantic + loguru 部分功能

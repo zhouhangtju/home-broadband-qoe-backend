@@ -1,0 +1,33 @@
+[project]
+name = "backendv2"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb==1.5.5",
+    "joblib==1.5.3",
+    "loguru>=0.7.0",
+    "narwhals==2.24.0",
+    "numpy==2.5.1",
+    "pandas==3.0.5",
+    "pydantic>=2.0",
+    "pyarrow==25.0.0",
+    "python-dateutil==2.9.0.post0",
+    "scikit-learn==1.9.0",
+    "scipy==1.18.0",
+    "six==1.17.0",
+    "threadpoolctl==3.6.0",
+    "xgboost==3.3.0",
+    "fastapi>=0.141.1",
+    "sqlalchemy>=2.0",
+    "uvicorn>=0.52.4",
+]
+
+[tool.ty.environment]
+root = ["./source"]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.12.0",
+]

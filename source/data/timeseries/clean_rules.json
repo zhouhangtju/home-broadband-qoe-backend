@@ -1,0 +1,9 @@
+{
+  "SUBDEVICEMAXTXRATE": "> 1e7",
+  "SUBDEVICEMAXRXRATE": "> 1e7",
+  "CPURATE": "> 100",
+  "RAMRATE": "> 100",
+  "DISCONN_MORE_CNT": "= -1",
+  "_global": "inf/-inf -> NULL (all numeric cols)",
+  "_说明": "不满足规则的值置 NULL; X 输入侧 XGBoost 原生容忍, 目标侧由训练脚本的逐目标非空掩码排除"
+}

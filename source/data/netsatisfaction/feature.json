@@ -1,0 +1,181 @@
+{
+  "_说明": "33 特征的来源映射。与 /workspace/final_ver/model/feature_manifest.json 完全一致，供 train_data_build 各脚本读取，避免硬编码。",
+  "_特征总数": 33,
+  "_构成": "类别 4 + 主表数值 22 + 画像标志 7",
+
+  "join_key": {
+    "SDEV": "USER_NAME",
+    "IGW": "USER_NAME",
+    "HTHP": "ACCOUNTNUMBER",
+    "PROFILE": "column005",
+    "_说明": "HTHP 的 ACCOUNTNUMBER 2026-10 起为明文账号，直接 trim 即等于 USER_NAME（历史数据曾是 base64，需 from_base64 解码；数据方 2026-10 确认以后均推明文）；画像表无表头，宽带账号是 column005 (hgu_wb_account)，不是 column000。column000 是设备ID(如 1784660508474)，与 USER_NAME 完全对不上。依据 final_ver/00_raw_data_pipeline.py:240 及 279/296 行的 WHERE column005 IN (...)"
+  },
+
+  "tables": {
+    "SDEV": {
+      "alias": "t0",
+      "path_glob": "/workspace/创新院数据集/训练数据/01_HGU网络设备数据/A_FT_RE_ST_HGU_IGW_SDEV_UR_D_2026071*.csv",
+      "read_opts": {"union_by_name": true, "ignore_errors": true},
+      "n_cols": 33,
+      "features": [
+        "SUBDEVICEWLANRADIOTYPE",
+        "SUBDEVICELENGTH",
+        "SUBDEVICEMAXTXRATE",
+        "SUBDEVICEMAXRXRATE",
+        "LANNEGBITRATE"
+      ]
+    },
+    "IGW": {
+      "alias": "t1",
+      "path_glob": "/workspace/创新院数据集/训练数据/02_IGW基础数据/A_FT_SE_ST_FB_IGW_BASE_UR_D_2026071*.csv",
+      "read_opts": {"union_by_name": true, "ignore_errors": true},
+      "n_cols": 37,
+      "features": [
+        "MANUFACTURER",
+        "MODEL",
+        "SSIDENABLE",
+        "RUNINGTIME",
+        "CPURATE",
+        "RAMRATE",
+        "PONTXPOWER",
+        "PONRXPOWER",
+        "INTERFERENCEPERCENT_35",
+        "INTERFERENCEPERCENT_CNT"
+      ]
+    },
+    "HTHP": {
+      "alias": "t2",
+      "path_glob": "/workspace/创新院数据集/训练数据/03_用户感知数据/D_RE_BA_NRE_TRAN_HTHP_USER_D_2026071*.csv",
+      "read_opts": {"union_by_name": true, "ignore_errors": true},
+      "n_cols": 38,
+      "features": [
+        "USOFF_UR_CNT",
+        "PORT_SPEED",
+        "WIFI_DISTRUB",
+        "WEAKWIFI_RATE",
+        "OLT_UP_PEAK_BW_UTIL",
+        "OLT_PON_PEAK_BW_UTIL",
+        "DISCONN_CNT",
+        "DISCONN_MORE_CNT",
+        "TCP_GT300_RATE",
+        "LOSTPCK_RATE",
+        "VD_WIFISIGNALSTRENGTH"
+      ]
+    },
+    "PROFILE": {
+      "alias": "t3",
+      "path": "/workspace/创新院数据集/训练数据/04_用户画像数据/dwd_hgu_profile_d_20260720.csv",
+      "read_opts": {"delim": "|", "header": false, "all_varchar": true, "ignore_errors": true, "sample_size": 200000},
+      "n_cols": 139,
+      "headerless": true,
+      "_日期说明": "画像有 0720/0722/0723/0724 四份，只有 0720 早于标签窗口(0722 起)，用 0720 避免时间泄漏",
+      "_读取说明": "必须 ignore_errors=true：0720 文件里存在 140 列的畸形行(如第 643905 行)，与 final_ver/00_raw_data_pipeline.py:265 的读法保持一致",
+      "features": [
+        "prof_column008",
+        "prof_column007",
+        "prof_column082",
+        "prof_column114",
+        "prof_column120",
+        "prof_column016",
+        "prof_column086"
+      ]
+    }
+  },
+
+  "duplicate_columns": {
+    "_说明": "以下字段同时出现在两张表，取值不同。归属必须与训练时一致，否则特征语义漂移。",
+    "SUBDEVICELENGTH": {
+      "取自": "SDEV",
+      "别名": "t0",
+      "也存在于": "HTHP",
+      "差异": "SDEV 均值 13.83 vs HTHP 恒为 14.0"
+    },
+    "RUNINGTIME": {
+      "取自": "IGW",
+      "别名": "t1",
+      "也存在于": "HTHP",
+      "差异": "IGW 为秒(均值 1584190) vs HTHP 均值 440.05"
+    }
+  },
+
+  "feature_order": {
+    "_说明": "必须严格按此顺序构造矩阵，与 xgb_model.json 的 feature_names 一致",
+    "categorical_cols": [
+      "MANUFACTURER",
+      "MODEL",
+      "SUBDEVICEWLANRADIOTYPE",
+      "SSIDENABLE"
+    ],
+    "numeric_cols": [
+      "SUBDEVICELENGTH",
+      "SUBDEVICEMAXTXRATE",
+      "SUBDEVICEMAXRXRATE",
+      "LANNEGBITRATE",
+      "RUNINGTIME",
+      "CPURATE",
+      "RAMRATE",
+      "PONTXPOWER",
+      "PONRXPOWER",
+      "INTERFERENCEPERCENT_35",
+      "INTERFERENCEPERCENT_CNT",
+      "USOFF_UR_CNT",
+      "PORT_SPEED",
+      "WIFI_DISTRUB",
+      "WEAKWIFI_RATE",
+      "OLT_UP_PEAK_BW_UTIL",
+      "OLT_PON_PEAK_BW_UTIL",
+      "DISCONN_CNT",
+      "DISCONN_MORE_CNT",
+      "TCP_GT300_RATE",
+      "LOSTPCK_RATE",
+      "VD_WIFISIGNALSTRENGTH"
+    ],
+    "profile_flag_cols": [
+      "prof_column008",
+      "prof_column007",
+      "prof_column082",
+      "prof_column114",
+      "prof_column120",
+      "prof_column016",
+      "prof_column086"
+    ]
+  },
+
+  "profile_semantics": {
+    "_说明": "画像表无表头，列名按位置生成。语义已用 创新院数据集/README.md 的字段清单交叉验证 13/13 命中。",
+    "column000": "设备ID (不是账号! 形如 1784660508474)",
+    "column005": "hgu_wb_account  宽带账号 (join key)",
+    "column007": "hgu_is_qg  强光",
+    "column008": "hgu_is_rg  弱光",
+    "column016": "hgu_wifi_rfg  WIFI射频干扰",
+    "column082": "router_is_low_rxrate  路由器低接收速率",
+    "column086": "router_is_weak_cover  路由器弱覆盖",
+    "column114": "hgu_lan_low_rxrate  HGU LAN口低接收速率",
+    "column120": "zwroute_lowrxrate  组网路由器WAN口低协商",
+    "_已知问题": {
+      "column114": "训练期即恒为 0（用户报告里 gain 也是 0），是死字段",
+      "column120": "0728 批次该列全为 0（上游故障）；训练期 0720 正常，411,277 个非零"
+    }
+  },
+
+  "profile_flag_rule": {
+    "_说明": "画像标志位构造规则：原始列 TRY_CAST 为 DOUBLE 后判断是否 > 0",
+    "expr": "CASE WHEN TRY_CAST(t3.{col} AS DOUBLE) > 0 THEN 1 ELSE 0 END",
+    "fill_missing": 0,
+    "_原因": "画像表存在 'NULL' 字符串，直接 CAST 会抛 ConversionException，必须 TRY_CAST"
+  },
+
+  "categorical_encoding": {
+    "_说明": "4 个类别特征的标签编码。重新训练时应重新拟合；若要复用旧模型则读 cat_mapping。",
+    "mapping_source": "/workspace/final_ver/model/feature_manifest.json -> cat_mapping",
+    "unseen_value": -1
+  },
+
+  "join_strategy": {
+    "_说明": "四表 join 方式",
+    "main": "SDEV INNER JOIN IGW INNER JOIN HTHP  —— 三表交集，保证 26 个主表特征都有真实值",
+    "profile": "LEFT JOIN PROFILE  —— 画像缺失时 7 个标志位填 0",
+    "dedup": "同一账号跨多日存在多行，需按 USER_NAME 聚合去重（训练脚本用 ANY_VALUE）",
+    "_警告": "禁止用 SELECT * 或 t0.* 投影。SDEV/IGW/HTHP 存在重名列，SELECT * 会产生 _1/_2 后缀，t0.* 会漏掉 21 个特征。必须逐列显式 AS 别名投影。"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "_说明": "时序建模用数值特征清单。取自 backendv2/source/data/feature.json 的 feature_order, 剔除 4 个类别特征(MANUFACTURER/MODEL/SUBDEVICEWLANRADIOTYPE/SSIDENABLE), 保留全部数值类: 主表数值 22 + 画像 0/1 标志 7, 共 29 个。列顺序与 xgb 模型 feature_names 一致, 勿改序。",
+
+  "panel": {
+    "key": "USER_NAME",
+    "dates": ["20260727", "20260728", "20260729"],
+    "wide_files": [
+      "/workspace/timeserires_predict/p1_out/p1_wide_20260727.parquet",
+      "/workspace/timeserires_predict/p1_out/p1_wide_20260728.parquet",
+      "/workspace/timeserires_predict/p1_out/p1_wide_20260729.parquet"
+    ],
+    "daily_aggregation": "p1 口径: 同一账号当日多行时数值列取 MAX(最严重观测)、字符列取 MIN, 结果确定可复现",
+    "row_counts": {"20260727": 6398602, "20260728": 6392993, "20260729": 6371475}
+  },
+
+  "numeric_cols": [
+    "SUBDEVICELENGTH",
+    "SUBDEVICEMAXTXRATE",
+    "SUBDEVICEMAXRXRATE",
+    "LANNEGBITRATE",
+    "RUNINGTIME",
+    "CPURATE",
+    "RAMRATE",
+    "PONTXPOWER",
+    "PONRXPOWER",
+    "INTERFERENCEPERCENT_35",
+    "INTERFERENCEPERCENT_CNT",
+    "USOFF_UR_CNT",
+    "PORT_SPEED",
+    "WIFI_DISTRUB",
+    "WEAKWIFI_RATE",
+    "OLT_UP_PEAK_BW_UTIL",
+    "OLT_PON_PEAK_BW_UTIL",
+    "DISCONN_CNT",
+    "DISCONN_MORE_CNT",
+    "TCP_GT300_RATE",
+    "LOSTPCK_RATE",
+    "VD_WIFISIGNALSTRENGTH"
+  ],
+
+  "profile_flag_cols": [
+    "prof_column008",
+    "prof_column007",
+    "prof_column082",
+    "prof_column114",
+    "prof_column120",
+    "prof_column016",
+    "prof_column086"
+  ],
+
+  "feature_source": {
+    "SUBDEVICELENGTH": {"table": "SDEV", "_注": "HTHP 有同名列(恒 14.0), 时序取 SDEV 口径"},
+    "SUBDEVICEMAXTXRATE": {"table": "SDEV"},
+    "SUBDEVICEMAXRXRATE": {"table": "SDEV"},
+    "LANNEGBITRATE": {"table": "SDEV", "nonnull_rate": 0.913},
+    "RUNINGTIME": {"table": "IGW", "_注": "HTHP 有同名列(均值 440), 时序取 IGW 口径(秒)"},
+    "CPURATE": {"table": "IGW"},
+    "RAMRATE": {"table": "IGW"},
+    "PONTXPOWER": {"table": "IGW"},
+    "PONRXPOWER": {"table": "IGW"},
+    "INTERFERENCEPERCENT_35": {"table": "IGW", "nonnull_rate": 0.478},
+    "INTERFERENCEPERCENT_CNT": {"table": "IGW", "nonnull_rate": 0.478},
+    "USOFF_UR_CNT": {"table": "HTHP"},
+    "PORT_SPEED": {"table": "HTHP"},
+    "WIFI_DISTRUB": {"table": "HTHP"},
+    "WEAKWIFI_RATE": {"table": "HTHP"},
+    "OLT_UP_PEAK_BW_UTIL": {"table": "HTHP"},
+    "OLT_PON_PEAK_BW_UTIL": {"table": "HTHP"},
+    "DISCONN_CNT": {"table": "HTHP"},
+    "DISCONN_MORE_CNT": {"table": "HTHP"},
+    "TCP_GT300_RATE": {"table": "HTHP"},
+    "LOSTPCK_RATE": {"table": "HTHP"},
+    "VD_WIFISIGNALSTRENGTH": {"table": "HTHP"},
+
+    "prof_column008": {"table": "PROFILE", "semantics": "hgu_is_rg 弱光", "trigger_rate": 0.0037},
+    "prof_column007": {"table": "PROFILE", "semantics": "hgu_is_qg 强光", "trigger_rate": 0.0025},
+    "prof_column082": {"table": "PROFILE", "semantics": "router_is_low_rxrate 路由器低接收速率", "trigger_rate": 0.0010},
+    "prof_column114": {"table": "PROFILE", "semantics": "hgu_lan_low_rxrate HGU LAN口低接收速率", "trigger_rate": 0.0},
+    "prof_column120": {"table": "PROFILE", "semantics": "zwroute_lowrxrate 组网路由器WAN口低协商", "trigger_rate": 0.0282},
+    "prof_column016": {"table": "PROFILE", "semantics": "hgu_wifi_rfg WIFI射频干扰", "trigger_rate": 0.0008},
+    "prof_column086": {"table": "PROFILE", "semantics": "router_is_weak_cover 路由器弱覆盖", "trigger_rate": 0.0312}
+  },
+
+  "known_caveats": {
+    "_说明": "建时序特征前先看这里, 均为已验证的数据质量问题",
+    "PORT_SPEED": "恒为 1, 无时序信息(训练侧 feature_pipeline 已剔除)",
+    "WIFI_DISTRUB": "100% 为 -1 哨兵值, 无时序信息(训练侧已剔除)",
+    "INTERFERENCEPERCENT_35 / INTERFERENCEPERCENT_CNT": "约 52% 缺失, 且缺失模式与 SSIDENABLE 完全同源(同一张源表整体关联不上); 缺失本身可当信号, 不建议删列",
+    "LANNEGBITRATE": "约 8.7% 缺失",
+    "prof_column114": "三天关联后全为 0(原始表仅 3~5 个非零), 长期失效列",
+    "prof_column120": "0728 整列全 0(上游单日采集故障), 0727/0729 正常; 做时序差分/变化检测时该日会出假信号, 需屏蔽 0728 的此列",
+    "nonnull_rate 口径": "取自 20260727 p1 宽表实测, 三天基本一致"
+  }
+}
